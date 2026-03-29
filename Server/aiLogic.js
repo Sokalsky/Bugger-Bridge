@@ -48,7 +48,7 @@ export function calculateAIBid(hand, roundCards, trump, existingBids, playerCoun
   for (const card of hand) {
     const v = RANK_VALUES[card.rank] || 0;
     const isTrump = card.suit === trump && trump !== "No Trump";
-    if (v === 13) trickBonus += isTrump ? 0.85 : 0.6;      // Ace
+    if (v === 13) trickBonus += isTrump ? 1.0 : 0.6;       // Ace (trump Ace is guaranteed)
     else if (v === 12) trickBonus += isTrump ? 0.7 : 0.35;  // King
     else if (v === 11) trickBonus += isTrump ? 0.5 : 0.15;  // Queen
     else if (v === 10) trickBonus += isTrump ? 0.35 : 0.05; // Jack
@@ -144,7 +144,10 @@ export function calculateAIBid(hand, roundCards, trump, existingBids, playerCoun
           }
         } else if (isTrump) {
           // Not leading, but holding trump
-          if (!someoneAlreadyBidOne) {
+          if (v === 13) {
+            // Ace of trump — guaranteed winner, always bid 1
+            estimatedTricks = 1;
+          } else if (!someoneAlreadyBidOne) {
             // Nobody bid 1 yet — we're likely the strongest hand, bid 1
             estimatedTricks = 1;
           } else if (v >= 9) {
@@ -178,8 +181,13 @@ export function calculateAIBid(hand, roundCards, trump, existingBids, playerCoun
           }
         } else {
           if (isTrump) {
-            const trumpRankFraction = v / 13;
-            totalWinProb += isLeading ? (0.6 + trumpRankFraction * 0.35) : (0.4 + trumpRankFraction * 0.4);
+            if (v === 13) {
+              // Ace of trump is a guaranteed winner in any position
+              totalWinProb += 1.0;
+            } else {
+              const trumpRankFraction = v / 13;
+              totalWinProb += isLeading ? (0.6 + trumpRankFraction * 0.35) : (0.4 + trumpRankFraction * 0.4);
+            }
           } else {
             if (isLeading) {
               totalWinProb += 0.15 + v / 13 * 0.3;
