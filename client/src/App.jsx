@@ -172,16 +172,17 @@ export default function App() {
         trickClearTimerRef.current = null;
       }
       setPlayedCards(trick);
-      if (room?.players) {
-        setOpponentHandSizes((prev) => {
-          const updated = { ...prev };
-          trick.forEach((played) => {
-            if (played.playerId !== savedId && played.playerId !== myId) {
-              updated[played.playerId] = Math.max(0, (updated[played.playerId] || 0) - 1);
-            }
-          });
-          return updated;
-        });
+      // Only decrement for the LATEST card played (last entry in the trick array).
+      // The trick array is cumulative — decrementing all entries would over-count
+      // earlier players who already had their size decremented on previous cardPlayed events.
+      if (room?.players && trick.length > 0) {
+        const latest = trick[trick.length - 1];
+        if (latest.playerId !== savedId && latest.playerId !== myId) {
+          setOpponentHandSizes((prev) => ({
+            ...prev,
+            [latest.playerId]: Math.max(0, (prev[latest.playerId] || 0) - 1),
+          }));
+        }
       }
       if (lastPlayedCard && trick.some((p) =>
         p.card.rank === lastPlayedCard.rank && p.card.suit === lastPlayedCard.suit &&
@@ -209,25 +210,11 @@ export default function App() {
     });
 
     socket.on("handUpdate", (data) => {
+      // Trust the server-authoritative hand data directly.
+      // cardPlayed always arrives before handUpdate (server emits it 100ms earlier),
+      // so the trick render already hides played cards — no re-addition needed.
       if (data[savedId]) {
-        let updatedHand = data[savedId];
-        if (lastPlayedCard) {
-          const cardInHand = updatedHand.some((c) => c.rank === lastPlayedCard.rank && c.suit === lastPlayedCard.suit);
-          const cardInTrick = playedCards.some((p) =>
-            p.card.rank === lastPlayedCard.rank && p.card.suit === lastPlayedCard.suit &&
-            (p.playerId === savedId || p.playerId === myId)
-          );
-          if (!cardInHand && !cardInTrick) updatedHand = [...updatedHand, lastPlayedCard];
-          else if (cardInTrick) setLastPlayedCard(null);
-        }
-        playedCards.forEach((played) => {
-          if (played.playerId === savedId || played.playerId === myId) {
-            if (!updatedHand.some((c) => c.rank === played.card.rank && c.suit === played.card.suit)) {
-              updatedHand = [...updatedHand, played.card];
-            }
-          }
-        });
-        setMyHand(updatedHand);
+        setMyHand(data[savedId]);
       }
       const sizes = {};
       Object.keys(data).forEach((pid) => {

@@ -128,6 +128,10 @@ function handleCardPlay(roomCode, room, playerId, card) {
   // Prevent double-play: if this player already played in this trick, reject
   if (room.currentTrick.some(p => p.playerId === playerId)) return false;
 
+  // Validate that the card actually exists in the player's hand
+  const cardIndex = playerHand.findIndex(c => c.rank === card.rank && c.suit === card.suit);
+  if (cardIndex === -1) return false;
+
   const leadSuit = room.currentTrick[0]?.card.suit;
   const hasLeadSuit = leadSuit && playerHand.some((c) => c.suit === leadSuit);
 
@@ -139,9 +143,9 @@ function handleCardPlay(roomCode, room, playerId, card) {
   const handSnapshot = playerHand.map(c => ({ suit: c.suit, rank: c.rank }));
   const trickSnapshot = room.currentTrick.map(p => ({ playerId: p.playerId, card: { suit: p.card.suit, rank: p.card.rank } }));
 
-  room.hands[playerId] = playerHand.filter(
-    (c) => !(c.rank === card.rank && c.suit === card.suit)
-  );
+  // Remove the played card (use splice for single removal — avoids issues if filter misses)
+  playerHand.splice(cardIndex, 1);
+  room.hands[playerId] = playerHand;
 
   room.currentTrick.push({ playerId, card });
   if (!room.playedCardsThisRound) room.playedCardsThisRound = [];
