@@ -153,7 +153,10 @@ export default function App() {
     });
 
     socket.on("biddingUpdate", (data) => setBids(data));
-    socket.on("biddingTurn", ({ currentBidder }) => setCurrentBidder(currentBidder));
+    socket.on("biddingTurn", ({ currentBidder, bids }) => {
+      setCurrentBidder(currentBidder);
+      if (bids) setBids(bids);
+    });
 
     socket.on("biddingComplete", (data) => {
       setBidding(false);

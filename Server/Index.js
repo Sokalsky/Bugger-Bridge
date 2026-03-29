@@ -421,7 +421,7 @@ function processAIBid(roomCode, room) {
     } else {
       rooms[roomCode].currentBidIndex = (rooms[roomCode].currentBidIndex + 1) % rooms[roomCode].players.length;
       const nextBidder = rooms[roomCode].biddingOrder[rooms[roomCode].currentBidIndex];
-      io.to(roomCode).emit("biddingTurn", { currentBidder: nextBidder });
+      io.to(roomCode).emit("biddingTurn", { currentBidder: nextBidder, bids: rooms[roomCode].bids });
       processAIBid(roomCode, rooms[roomCode]);
     }
   }, 300 + Math.random() * 200);
@@ -924,8 +924,8 @@ io.on("connection", (socket) => {
     } else {
       room.currentBidIndex = (room.currentBidIndex + 1) % room.players.length;
       const nextBidder = room.biddingOrder[room.currentBidIndex];
-      io.to(roomCode).emit("biddingTurn", { currentBidder: nextBidder });
-      
+      io.to(roomCode).emit("biddingTurn", { currentBidder: nextBidder, bids: room.bids });
+
       // Check if next bidder is AI
       processAIBid(roomCode, room);
     }
