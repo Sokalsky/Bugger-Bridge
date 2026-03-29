@@ -79,6 +79,7 @@ export default function App() {
   const [gameHistory, setGameHistory] = useState([]);
   const autoHideTimerRef = useRef(null);
   const trickClearTimerRef = useRef(null);
+  const roundSummaryDataRef = useRef(null);
 
   // ===============================
   // SOCKET EVENTS
@@ -125,6 +126,12 @@ export default function App() {
       setPlayedCards([]);
       setLastWinner(null);
       setTrickWinnerName(null);
+      // Save completed round to history before clearing scoreboard
+      const completedRound = roundSummaryDataRef.current;
+      if (completedRound && !completedRound.isFinal) {
+        setGameHistory((prev) => [...prev, completedRound]);
+      }
+      roundSummaryDataRef.current = null;
       setTimeout(() => { setShowRoundSummary(false); setRoundSummaryData(null); }, 500);
       setIsReady(false);
       setReadyPlayers(new Set());
@@ -235,8 +242,9 @@ export default function App() {
         buriedCards: data.buriedCards || [],
       };
       setRoundSummaryData(roundInfo);
+      roundSummaryDataRef.current = roundInfo;
       if (autoHideTimerRef.current) { clearTimeout(autoHideTimerRef.current); autoHideTimerRef.current = null; }
-      // Show scoresheet quickly — server waits 2s before starting next round
+      // Show scoresheet — stays until host clicks "Next Round"
       setTimeout(() => setShowRoundSummary(true), 500);
     });
 
@@ -256,6 +264,7 @@ export default function App() {
         trump: roundData?.trump || "Game Over", buriedCards: [], isFinal: true,
       };
       setRoundSummaryData(finalRoundInfo);
+      roundSummaryDataRef.current = finalRoundInfo;
       // Show final scoresheet after a short delay (roundOver already showed the last round)
       setTimeout(() => setShowRoundSummary(true), 3000);
     });
@@ -478,11 +487,11 @@ export default function App() {
             roundSummaryData={roundSummaryData}
             isHost={isHost}
             onNextRound={() => {
-              if (roundSummaryData) setGameHistory((prev) => [...prev, roundSummaryData]);
-              setShowRoundSummary(false); setRoundSummaryData(null);
+              socket.emit("nextRound", { roomCode });
             }}
             onNewGame={() => {
               setShowRoundSummary(false); setRoundSummaryData(null);
+              roundSummaryDataRef.current = null;
               setGameHistory([]); setGameStarted(false); setPhase("lobby");
             }}
           />

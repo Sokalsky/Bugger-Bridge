@@ -250,63 +250,8 @@ function handleCardPlay(roomCode, room, playerId, card) {
         return true; // Game over
       }
 
-      // Delay next round setup so client processes roundOver/scoresheet first
-      setTimeout(() => {
-        if (!rooms[roomCode]) return;
-        const r = rooms[roomCode];
-
-        const nextRoundNumber = r.roundSequence[r.roundIndex];
-        const nextTrump = getTrump(r.trumpIndex % 5);
-        const { hands: newHands, buriedCards: newBuriedCards } = dealCards(r.players, nextRoundNumber);
-        for (const pid in newHands) newHands[pid] = sortHand(newHands[pid]);
-
-        r.hands = newHands;
-        r.buriedCards = newBuriedCards;
-        r.tricksWon = Object.fromEntries(r.players.map((p) => [p.id, 0]));
-        r.currentTrick = [];
-        r.leadSuit = null;
-        r.bids = {};
-
-        const playerCount = r.players.length;
-        const dealerIndex = r.roundIndex % playerCount;
-        r.biddingOrder = [];
-        for (let i = 1; i <= playerCount; i++) {
-          r.biddingOrder.push(r.players[(dealerIndex + i) % playerCount].id);
-        }
-        r.currentBidIndex = 0;
-        r.trickNumber = 0; r.playedCardsThisRound = [];
-
-        (async () => {
-          try {
-            r.dbRoundId = await logRoundStart(
-              r.dbGameId, r.roundIndex, nextRoundNumber, nextTrump, dealerIndex, newHands, newBuriedCards
-            );
-          } catch (e) { console.error("DB round start log error:", e.message); }
-        })();
-
-        for (const player of r.players) {
-          const psocket = player.socketId;
-          if (!psocket) continue;
-          io.to(psocket).emit("roundStarted", {
-            displayRound: `${r.roundIndex + 1}/${r.roundSequence.length}`,
-            cardsThisRound: nextRoundNumber,
-            trump: nextTrump,
-            hands: { [player.id]: newHands[player.id] },
-            currentBidder: r.biddingOrder[0],
-          });
-        }
-
-        io.to(roomCode).emit("startBidding", {
-          round: `${r.roundIndex + 1}/${r.roundSequence.length}`,
-          trump: nextTrump,
-          currentBidder: r.biddingOrder[0],
-        });
-
-        loadRoundLearningCache(roomCode, r);
-        saveGameState(roomCode, r).catch(() => {});
-        processAIBid(roomCode, r);
-      }, 2000); // 2 second delay — client shows scoresheet first
-
+      // Wait for host to click "Next Round" — dealt by nextRound socket event
+      saveGameState(roomCode, room).catch(() => {});
       return true; // Round over
     }
 
@@ -345,6 +290,68 @@ function handleCardPlay(roomCode, room, playerId, card) {
     processAIPlay(roomCode, room);
   }
   return true;
+}
+
+// ===== DEAL NEXT ROUND =====
+// Called when the host clicks "Next Round" after the scoresheet.
+function dealNextRound(roomCode) {
+  if (!rooms[roomCode]) return;
+  const r = rooms[roomCode];
+
+  // Don't deal if game is already over
+  if (r.roundIndex >= r.roundSequence.length) return;
+
+  const nextRoundNumber = r.roundSequence[r.roundIndex];
+  const nextTrump = getTrump(r.trumpIndex % 5);
+  const { hands: newHands, buriedCards: newBuriedCards } = dealCards(r.players, nextRoundNumber);
+  for (const pid in newHands) newHands[pid] = sortHand(newHands[pid]);
+
+  r.hands = newHands;
+  r.buriedCards = newBuriedCards;
+  r.tricksWon = Object.fromEntries(r.players.map((p) => [p.id, 0]));
+  r.currentTrick = [];
+  r.leadSuit = null;
+  r.bids = {};
+
+  const playerCount = r.players.length;
+  const dealerIndex = r.roundIndex % playerCount;
+  r.biddingOrder = [];
+  for (let i = 1; i <= playerCount; i++) {
+    r.biddingOrder.push(r.players[(dealerIndex + i) % playerCount].id);
+  }
+  r.currentBidIndex = 0;
+  r.trickNumber = 0;
+  r.playedCardsThisRound = [];
+
+  (async () => {
+    try {
+      r.dbRoundId = await logRoundStart(
+        r.dbGameId, r.roundIndex, nextRoundNumber, nextTrump, dealerIndex, newHands, newBuriedCards
+      );
+    } catch (e) { console.error("DB round start log error:", e.message); }
+  })();
+
+  for (const player of r.players) {
+    const psocket = player.socketId;
+    if (!psocket) continue;
+    io.to(psocket).emit("roundStarted", {
+      displayRound: `${r.roundIndex + 1}/${r.roundSequence.length}`,
+      cardsThisRound: nextRoundNumber,
+      trump: nextTrump,
+      hands: { [player.id]: newHands[player.id] },
+      currentBidder: r.biddingOrder[0],
+    });
+  }
+
+  io.to(roomCode).emit("startBidding", {
+    round: `${r.roundIndex + 1}/${r.roundSequence.length}`,
+    trump: nextTrump,
+    currentBidder: r.biddingOrder[0],
+  });
+
+  loadRoundLearningCache(roomCode, r);
+  saveGameState(roomCode, r).catch(() => {});
+  processAIBid(roomCode, r);
 }
 
 // ===== AI HELPER FUNCTIONS =====
@@ -546,47 +553,8 @@ setInterval(() => {
         deleteGameState(roomCode).catch(() => {});
         io.to(roomCode).emit("gameOver", { scores: room.scores, tricksWon: room.tricksWon, bids: room.bids });
       } else {
-        // Delay next round so client sees scoresheet first (same as handleCardPlay)
-        setTimeout(() => {
-          if (!rooms[roomCode]) return;
-          const r = rooms[roomCode];
-          const nextRoundNumber = r.roundSequence[r.roundIndex];
-          const nextTrump = getTrump(r.trumpIndex % 5);
-          const { hands: newHands, buriedCards: newBuriedCards } = dealCards(r.players, nextRoundNumber);
-          for (const pid in newHands) newHands[pid] = sortHand(newHands[pid]);
-          r.hands = newHands;
-          r.buriedCards = newBuriedCards;
-          r.tricksWon = Object.fromEntries(r.players.map((p) => [p.id, 0]));
-          r.currentTrick = []; r.leadSuit = null; r.bids = {}; r.trickNumber = 0; r.playedCardsThisRound = [];
-          const playerCount = r.players.length;
-          const dealerIndex = r.roundIndex % playerCount;
-          r.biddingOrder = [];
-          for (let i = 1; i <= playerCount; i++) r.biddingOrder.push(r.players[(dealerIndex + i) % playerCount].id);
-          r.currentBidIndex = 0;
-
-          (async () => {
-            try { r.dbRoundId = await logRoundStart(r.dbGameId, r.roundIndex, nextRoundNumber, nextTrump, dealerIndex, newHands, newBuriedCards); }
-            catch (e) { console.error("DB round start log error:", e.message); }
-          })();
-
-          for (const player of r.players) {
-            const psocket = player.socketId;
-            if (!psocket) continue;
-            io.to(psocket).emit("roundStarted", {
-              displayRound: `${r.roundIndex + 1}/${r.roundSequence.length}`,
-              cardsThisRound: nextRoundNumber, trump: nextTrump,
-              hands: { [player.id]: newHands[player.id] },
-              currentBidder: r.biddingOrder[0],
-            });
-          }
-          io.to(roomCode).emit("startBidding", {
-            round: `${r.roundIndex + 1}/${r.roundSequence.length}`,
-            trump: nextTrump, currentBidder: r.biddingOrder[0],
-          });
-          loadRoundLearningCache(roomCode, r);
-          saveGameState(roomCode, r).catch(() => {});
-          processAIBid(roomCode, r);
-        }, 2000);
+        // Wait for host to click "Next Round" — dealt by nextRound socket event
+        saveGameState(roomCode, room).catch(() => {});
       }
       continue;
     }
@@ -979,6 +947,13 @@ io.on("connection", (socket) => {
       const playerSocket = room.players.find((p) => p.id === playerId)?.socketId;
       if (playerSocket) io.to(playerSocket).emit("turnUpdate", { currentPlayer: playerId });
     }
+  });
+
+  // ===== NEXT ROUND (host advances after scoresheet) =====
+  socket.on("nextRound", ({ roomCode }) => {
+    const room = rooms[roomCode];
+    if (!room) return;
+    dealNextRound(roomCode);
   });
 
   // ===== DISCONNECT =====
