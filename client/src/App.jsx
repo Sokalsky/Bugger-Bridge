@@ -125,9 +125,7 @@ export default function App() {
       setPlayedCards([]);
       setLastWinner(null);
       setTrickWinnerName(null);
-      if (showRoundSummary) {
-        setTimeout(() => { setShowRoundSummary(false); setRoundSummaryData(null); }, 500);
-      }
+      setTimeout(() => { setShowRoundSummary(false); setRoundSummaryData(null); }, 500);
       setIsReady(false);
       setReadyPlayers(new Set());
       if (data.displayRound === "1/") setGameHistory([]);
