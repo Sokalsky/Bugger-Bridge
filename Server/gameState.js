@@ -34,6 +34,7 @@ function serializeRoom(room) {
     dbGameId: room.dbGameId || null,
     dbRoundId: room.dbRoundId || null,
     gameHistory: room.gameHistory || [],
+    roundScored: room.roundScored || false,
   };
 }
 
@@ -65,7 +66,9 @@ function deserializeRoom(stored) {
     dbGameId: stored.dbGameId || null,
     dbRoundId: stored.dbRoundId || null,
     gameHistory: stored.gameHistory || [],
+    roundScored: stored.roundScored || false,
     readyPlayers: new Set(),
+    lastActivityAt: Date.now(), // Prevent watchdog from firing immediately after restore
   };
 }
 

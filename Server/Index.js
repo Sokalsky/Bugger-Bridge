@@ -214,6 +214,7 @@ function handleCardPlay(roomCode, room, playerId, card) {
         const roundScore = metBid ? 10 + tricks : tricks;
         room.scores[id] = (room.scores[id] || 0) + roundScore;
       }
+      room.roundScored = true; // Prevent watchdog from re-scoring this round
 
       // ===== DATABASE: Log round end =====
       logRoundEnd(room.dbRoundId, room.dbGameId, room.bids, room.tricksWon, room.scores, room.players)
@@ -312,6 +313,7 @@ function dealNextRound(roomCode) {
   r.currentTrick = [];
   r.leadSuit = null;
   r.bids = {};
+  r.roundScored = false;
 
   const playerCount = r.players.length;
   const dealerIndex = r.roundIndex % playerCount;
@@ -495,6 +497,10 @@ setInterval(() => {
 
     // ROUND END DETECTION: all hands empty but round didn't end
     if (cardsLeft === 0) {
+      // If this round was already scored (normal flow or previous watchdog pass),
+      // don't score again — just wait for host to click Next Round
+      if (room.roundScored) continue;
+
       // If the last trick is still sitting there unprocessed, resolve it first
       if (room.currentTrick.length === room.players.length) {
         console.log(`🔧 Watchdog: Last trick unprocessed in ${roomCode} — resolving`);
@@ -527,6 +533,7 @@ setInterval(() => {
         const roundScore = metBid ? 10 + tricks : tricks;
         room.scores[id] = (room.scores[id] || 0) + roundScore;
       }
+      room.roundScored = true; // Prevent re-scoring on next watchdog tick
 
       // Log round end
       logRoundEnd(room.dbRoundId, room.dbGameId, room.bids, room.tricksWon, room.scores, room.players)
