@@ -193,7 +193,8 @@ export function calculateAIBid(hand, roundCards, trump, existingBids, playerCoun
     }
   }
 
-  // Round and clamp
+  // Round and clamp — but preserve raw fractional estimate for bugger rule tiebreaking
+  const rawEstimate = estimatedTricks;
   estimatedTricks = Math.round(estimatedTricks);
   estimatedTricks = Math.max(0, Math.min(roundCards, estimatedTricks));
 
@@ -272,12 +273,13 @@ export function calculateAIBid(hand, roundCards, trump, existingBids, playerCoun
           candidates.push(b);
         }
       }
-      // Sort by closeness to estimate, but prefer lower bids on ties
+      // Sort by closeness to the RAW fractional estimate (not the rounded one)
+      // so that e.g. rawEstimate=1.25 correctly picks 2 over 0 (distance 0.75 vs 1.25)
       candidates.sort((a, b) => {
-        const distA = Math.abs(a - estimatedTricks);
-        const distB = Math.abs(b - estimatedTricks);
+        const distA = Math.abs(a - rawEstimate);
+        const distB = Math.abs(b - rawEstimate);
         if (distA !== distB) return distA - distB;
-        return a - b; // prefer lower bid on tie
+        return a - b; // prefer lower bid on true tie
       });
       finalBid = candidates[0] ?? 0;
     }
