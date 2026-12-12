@@ -15,7 +15,9 @@ export function createOnlineServer({ store, assets, origin, delay = 475 }) {
   if (assets) app.use(express.static(assets))
   app.get('/health', (_, res) => res.json({ ok: true }))
   const http = createServer(app)
-  const io = new Server(http, { cors: { origin: origin || false }, maxHttpBufferSize: 8192 })
+  // Keep the existing lobby usable while the custom domain comes online.
+  const origins = origin ? [origin, 'https://play.buggerbridge.com'] : false
+  const io = new Server(http, { cors: { origin: origins }, maxHttpBufferSize: 8192 })
   let model
   try { model = loadModel() } catch { console.warn('Model unavailable. Using search.') }
   const rooms = new Map()

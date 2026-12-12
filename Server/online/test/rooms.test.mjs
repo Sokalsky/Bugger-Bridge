@@ -5,6 +5,25 @@ import { io } from 'socket.io-client'
 import { createOnlineServer } from '../server.js'
 import { newTable, sit, advance, view } from '../table.js'
 
+test('socket polling accepts the original lobby and the play subdomain only', async () => {
+  const original = 'https://lobby.example.com'
+  const server = createOnlineServer({ origin: original })
+  server.http.listen(0, '127.0.0.1')
+  await once(server.http, 'listening')
+  try {
+    const url = 'http://127.0.0.1:' + server.http.address().port + '/socket.io/?EIO=4&transport=polling'
+    for (const origin of [original, 'https://play.buggerbridge.com', 'https://www.buggerbridge.com']) {
+      const response = await fetch(url, { headers: { Origin: origin } })
+      assert.equal(response.status, 200)
+      assert.equal(response.headers.get('access-control-allow-origin'),
+        origin === 'https://www.buggerbridge.com' ? null : origin)
+      await response.text()
+    }
+  } finally {
+    await server.stop()
+  }
+})
+
 test('custom deals rotate all seats at the minimum and hide other hands', () => {
   const room = newTable('WXYZ23', 3, 15, 3)
   sit(room, 'secret-a', 'Max', 'a')
