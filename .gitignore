@@ -1,1 +1,7 @@
 node_modules/
+client/dist-online/
+client/dist/
+client/solo-preview.html
+Server/.bb-preview/
+.env
+.env.local

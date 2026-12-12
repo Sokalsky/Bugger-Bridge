@@ -1,0 +1,103 @@
+.game{width:min(94%,950px);margin:0 auto;padding:12px 0 30px;text-align:center}
+.info{display:flex;justify-content:center;align-items:center;margin:6px auto 12px}
+.info>div{padding:0 30px;border-left:1px solid #f7db932b}
+.info>div:first-child{border:0}
+.info small,.under,.actionArea small,.actionArea p{color:#afd4c5}
+.info strong{justify-content:center;gap:4px;margin-top:5px;font-weight:640;color:#fff2d4}
+.felt{position:relative;margin:auto;width:98%;height:clamp(300px,43dvh,450px);display:grid;place-items:center}
+.rail{position:absolute;inset:7% 5%;border:1px solid #c4ae6359;border-radius:50%;box-shadow:inset 0 0 0 7px #0d382e, inset 0 0 0 8px #f8d9784a,0 8px 28px #02292066,inset 0 0 50px #0a27176b;background:radial-gradient(ellipse,#1d7153ab,#104d3873)}
+.seat,.played{position:absolute;transform:translate(-50%,-50%)}
+.seat{background:#0a3028;border:1px solid #497662;border-radius:14px;padding:10px 15px;box-shadow:0 5px 9px #00161033;min-width:125px;max-width:26%;font-size:15px}
+.seatName{font-weight:650;gap:5px;justify-content:center}
+.seatName span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.seat small{display:flex;align-items:center;justify-content:center;gap:7px;color:#c5dfd1;margin-top:4px;font-size:13px;white-space:nowrap}
+.seat small i{width:3px;height:3px;border-radius:50%;background:currentColor}
+.seat b{background:#f4d38f;border-radius:50%;color:#193529;font:700 10px Inter;padding:3px 5px}
+.seat.active{background:#f9da94;color:#13362b;border-color:#f8d588;box-shadow:0 0 0 4px #f1cb6533,0 4px 15px #0002}
+.active small{color:#204c41}
+.active b{background:var(--dark);color:white}
+.seat.north{top:10%;left:50%}
+.seat.south{top:90%;left:50%}
+.seat.west{top:50%;left:10%}
+.seat.east{top:50%;left:90%}
+.middle{position:relative;width:42%;height:58%;display:grid;place-items:center}
+.stamp{opacity:.38;color:#efdfac;display:grid;place-items:center;gap:10px;letter-spacing:.25em}
+.played{width:clamp(52px,8.6dvh,81px);filter:drop-shadow(0 3px 4px #02332280);animation:deal .24s ease-out}
+.played.north{top:27%;left:50%}
+.played.south{top:73%;left:50%}
+.played.west{top:50%;left:25%}
+.played.east{top:50%;left:75%}
+.played.taken{z-index:2;filter:drop-shadow(0 0 8px #ffdc78)}
+.played.taken .face{outline:3px solid var(--gold)}
+@keyframes deal{from{transform:translate(-50%,-70%) scale(.8);opacity:0}}
+.under{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.09em;margin:-14px 0 0;padding:0 9px;pointer-events:none}
+.actionArea{margin:10px auto 0;min-height:94px}
+.actionArea h3{font-size:22px;margin-bottom:5px;color:#ffda89;letter-spacing:-.02em}
+.actionArea p,.actionArea small{font-size:13px}
+.confirm{width:auto;min-height:39px;font-size:14px;padding:0 18px;margin:4px auto}
+.bids{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px auto 0;max-width:800px}
+.bids button{width:38px;height:38px;border:1px solid #edd38e99;color:#ffdfa1;border-radius:9px;background:#082e25}
+.bids button:hover{background:#f8d589;color:#193628}
+.hand{display:flex;justify-content:center;align-items:flex-start;padding-top:20px;--card:clamp(58px,10vw,98px);--step:min( calc(var(--card) * 1.07), (90vw - var(--card)) / max(1, var(--n) - 1), (890px - var(--card)) / max(1, var(--n) - 1))}
+.handCard{width:var(--card);flex:none;position:relative;transform:translateY(var(--rise)) rotate(var(--tilt));filter:drop-shadow(-2px 4px 3px #00160d38);border-radius:9px;animation:arrive .28s ease-out;touch-action:manipulation}
+@keyframes arrive{from{opacity:.3;translate:0 15px}}
+.handCard:not(:last-child){margin-right:calc(var(--step) - var(--card))}
+.handCard:disabled{opacity:1}
+.handCard.dim{filter:brightness(.62) saturate(.5)}
+.handCard.selected,.handCard:focus-visible{transform:translateY(calc(var(--rise) - 16px)) rotate(var(--tilt));z-index:4}
+.handCard.selected .face{outline:3px solid var(--gold);box-shadow:0 0 16px #f4c56188}
+@media(hover:hover){.handCard:not(:disabled):not(.selected):hover{translate:0 -8px}}
+.summary{display:grid;gap:20px}
+.summary h2{overflow-wrap:anywhere}
+.summary h2 svg{color:#b8801e;width:29px;height:29px}
+.eyebrow{color:#766138}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+table th,table td{padding:12px 5px;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+table th{overflow-wrap:anywhere;max-width:105px}
+table th:first-child{text-align:left}
+table thead th{font-size:12px;font-weight:550;color:#567264}
+td.hit{color:#087045;font-weight:730;background:#d6e9d890}
+.sheet td{white-space:nowrap}
+.sheet small{display:block;font-weight:450}
+.summary summary{cursor:pointer;font-size:14px;font-weight:650}
+.buried{display:flex;gap:5px;flex-wrap:wrap;padding:10px 0}
+.buried span{width:42px;text-align:center;padding:5px 0;border:1px solid #e0dacd;border-radius:4px;background:white;font-size:13px;font-weight:650}
+@media(max-width:800px){
+ .info>div{padding:0 2.8vw;white-space:nowrap}
+ .info small,.under{font-size:9px;letter-spacing:.06em}
+ .info strong{font-size:14px}
+ .info{margin:0 auto 7px}
+ .felt{width:100%;height:clamp(255px,36dvh,345px)}
+ .middle{width:46%;height:58%}
+ .seat{font-size:12px;padding:7px 5px;min-width:24%;max-width:27%;border-radius:11px}
+ .seatName{gap:3px}
+ .seatName svg{width:14px;height:14px}
+ .seat b{font-size:8px;padding:2px 4px}
+ .seat small{font-size:10px;gap:4px}
+ .seat.west{left:12%}.seat.east{left:88%}
+ .under{margin:0;padding:0 4px}
+ .played{width:clamp(39px,12.8vw,54px)}
+ .played.west{left:18%}.played.east{left:82%}
+ .actionArea{margin-top:5px;min-height:84px}
+ .bids{max-width:370px;gap:5px}
+ .bids button{width:clamp(26px,8.4vw,36px);height:35px;font-size:14px}
+ .actionArea h3{font-size:20px}
+ .hand{--card:clamp(52px,15vw,76px);padding-bottom:25px}
+ .hand+.hand{margin-top:calc(-.53 * var(--card) - 44px)}
+ .handCard .corner{font-size:min(29cqw,4.1vw);left:4%}
+ .handCard .corner:nth-child(2){left:auto;right:4%}
+ .handCard .pips{inset:32% 26%}
+ .game{padding-bottom:34px}
+}
+@media(max-height:700px){
+ .game{padding-top:5px}
+ .info{margin-bottom:4px}
+ .felt{height:235px}
+ .played{width:42px}
+ .hand{--card:62px}
+ .actionArea{min-height:65px}
+ .actionArea h3{font-size:18px}
+ .seat{padding:5px 7px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
