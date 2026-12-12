@@ -2,10 +2,10 @@
   "name": "bugger-bridge-server",
   "version": "1.0.0",
   "description": "Multiplayer Bugger Bridge server",
-  "main": "index.js",
+  "main": "online/start.js",
   "type": "module",
   "scripts": {
-    "start": "node Index.js",
+    "start": "node online/start.js",
     "preview": "node online/start.js --preview",
     "start:online": "node online/start.js",
     "test": "node --test online/test/*.mjs"

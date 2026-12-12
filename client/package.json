@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build online --outDir ../dist",
     "start": "node serve.js",
     "build:online": "vite build online --outDir ../dist-online",
     "start:online": "node online/serve.js",
