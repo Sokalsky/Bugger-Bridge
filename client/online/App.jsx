@@ -47,7 +47,7 @@ function Start({ solo, send, busy, recent }) {
     <div className="identity">
       <Fan/>
       <h1>Bugger <em>Bridge</em></h1>
-      <div className="tagline"><i/>Bid it. Make it. <strong>Or bust.</strong><i/></div>
+      <div className="tagline"><i/>Bid it. Make it. <strong>Or get buggered.</strong><i/></div>
     </div>
     <div className="startStack">
       <form className="panel setup" onSubmit={e=>{e.preventDefault(); start(join?'join':'quick')}}>

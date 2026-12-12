@@ -35,7 +35,7 @@ footer a{gap:9px;color:#b1cfc2}
 .identity{text-align:center;padding-bottom:22px}
 h1{font-size:clamp(48px,5.65vw,72px);font-weight:670;line-height:1.16;letter-spacing:-.045em}
 h1 em{color:var(--gold);font-weight:600}
-.tagline{font-size:15px;gap:6px;justify-content:center;margin-top:20px;color:#e9f0df;font-weight:440}
+.tagline{font-size:15px;gap:6px;justify-content:center;margin-top:20px;color:#e9f0df;font-weight:440;white-space:nowrap}
 .tagline strong{font-weight:650}
 .tagline i{display:block;height:1px;width:44px;background:var(--gold);opacity:.65;margin:0 10px}
 .fan{width:min(100%,465px);aspect-ratio:440/300;margin:0 auto -1%;position:relative;color:var(--gold)}
